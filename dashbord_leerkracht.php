@@ -19,7 +19,10 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] != "leerkracht") {
             <li><a href="dashbord_leerkracht.php" class="active">Dashboard</a></li>
             <li><a href="leerkracht_leerlingen.php">Leerlingen</a></li>
             <li><a href="leerkracht_klas_overzicht.php">Klasoverzicht</a></li>
+            <li><a href="leerkracht_puntenboek.php">Puntenboek</a></li> 
             <li><a href="logout.php">Uitloggen</a></li>
+           
+
         </ul>
     </nav>
 </header>

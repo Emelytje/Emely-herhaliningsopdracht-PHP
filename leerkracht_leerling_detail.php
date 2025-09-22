@@ -20,11 +20,12 @@ if (!$gebruiker) {
 }
 
 $sqlResultaten = "
-    SELECT vaknaam, SUM(score) AS totaal_behaald, SUM(maximum) AS totaal_maximum
-    FROM tblpunt
-    WHERE leerlingnummer = $nummer
-    GROUP BY vaknaam
-    ORDER BY vaknaam
+    SELECT b.vaknaam, SUM(p.score) AS totaal_behaald, SUM(p.maximum) AS totaal_maximum
+    FROM tblpunt p
+    JOIN tblpuntenboek b ON p.puntenboeknummer = b.puntenboeknr
+    WHERE p.leerlingnummer = $nummer
+    GROUP BY b.vaknaam
+    ORDER BY b.vaknaam
 ";
 $resultVakken = $mysqli->query($sqlResultaten);
 ?>
@@ -52,18 +53,11 @@ $resultVakken = $mysqli->query($sqlResultaten);
 
         <h2>Voorlopige resultaten</h2>
         <table>
-            <tr>
-                <th>Vak</th>
-                <th>Behaald</th>
-                <th>Maximum</th>
-                <th>%</th>
-            </tr>
+            <tr><th>Vak</th><th>Behaald</th><th>Maximum</th><th>%</th></tr>
             <?php 
-            if ($resultVakken && $resultVakken->num_rows > 0) {
+            if ($resultVakken->num_rows > 0) {
                 while ($vak = $resultVakken->fetch_assoc()) {
-                    $perc = ($vak["totaal_maximum"] > 0) 
-                        ? round(($vak["totaal_behaald"] / $vak["totaal_maximum"]) * 100) 
-                        : 0;
+                    $perc = ($vak["totaal_maximum"] > 0) ? round(($vak["totaal_behaald"] / $vak["totaal_maximum"]) * 100) : 0;
                     echo "<tr>
                             <td>{$vak['vaknaam']}</td>
                             <td>{$vak['totaal_behaald']}</td>

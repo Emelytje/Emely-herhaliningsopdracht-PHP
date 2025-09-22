@@ -10,19 +10,21 @@ $mysqli->query("SET NAMES utf8");
 $leerlingnummer = $_SESSION["user_id"];
 
 $sqlVakken = "
-    SELECT vaknaam, SUM(score) AS totaal_behaald, SUM(maximum) AS totaal_maximum
-    FROM tblpunt
-    WHERE leerlingnummer = $leerlingnummer
-    GROUP BY vaknaam
-    ORDER BY vaknaam
+    SELECT b.vaknaam, SUM(p.score) AS totaal_behaald, SUM(p.maximum) AS totaal_maximum
+    FROM tblpunt p
+    JOIN tblpuntenboek b ON p.puntenboeknummer = b.puntenboeknr
+    WHERE p.leerlingnummer = $leerlingnummer
+    GROUP BY b.vaknaam
+    ORDER BY b.vaknaam
 ";
 $resultVakken = $mysqli->query($sqlVakken);
 
 $sqlToetsen = "
-    SELECT vaknaam, score, maximum
-    FROM tblpunt
-    WHERE leerlingnummer = $leerlingnummer
-    ORDER BY vaknaam, volgnummer
+    SELECT b.vaknaam, p.score, p.maximum
+    FROM tblpunt p
+    JOIN tblpuntenboek b ON p.puntenboeknummer = b.puntenboeknr
+    WHERE p.leerlingnummer = $leerlingnummer
+    ORDER BY b.vaknaam, p.volgnummer
 ";
 $resultToetsen = $mysqli->query($sqlToetsen);
 ?>
@@ -51,26 +53,34 @@ $resultToetsen = $mysqli->query($sqlToetsen);
         <h2>Voorlopige vakresultaten</h2>
         <table>
             <tr><th>Vak</th><th>Behaald</th><th>Maximum</th><th>%</th></tr>
-            <?php while ($vak = $resultVakken->fetch_assoc()) {
-                $perc = ($vak["totaal_maximum"] > 0) ? round(($vak["totaal_behaald"] / $vak["totaal_maximum"]) * 100) : 0;
-                echo "<tr>
-                        <td>{$vak['vaknaam']}</td>
-                        <td>{$vak['totaal_behaald']}</td>
-                        <td>{$vak['totaal_maximum']}</td>
-                        <td>{$perc}%</td>
-                      </tr>";
+            <?php if ($resultVakken->num_rows > 0) {
+                while ($vak = $resultVakken->fetch_assoc()) {
+                    $perc = ($vak["totaal_maximum"] > 0) ? round(($vak["totaal_behaald"] / $vak["totaal_maximum"]) * 100) : 0;
+                    echo "<tr>
+                            <td>{$vak['vaknaam']}</td>
+                            <td>{$vak['totaal_behaald']}</td>
+                            <td>{$vak['totaal_maximum']}</td>
+                            <td>{$perc}%</td>
+                          </tr>";
+                }
+            } else {
+                echo "<tr><td colspan='4'>Geen resultaten gevonden</td></tr>";
             } ?>
         </table>
 
         <h2>Alle toetsen</h2>
         <table>
             <tr><th>Vak</th><th>Score</th><th>Maximum</th></tr>
-            <?php while ($toets = $resultToetsen->fetch_assoc()) {
-                echo "<tr>
-                        <td>{$toets['vaknaam']}</td>
-                        <td>{$toets['score']}</td>
-                        <td>{$toets['maximum']}</td>
-                      </tr>";
+            <?php if ($resultToetsen->num_rows > 0) {
+                while ($toets = $resultToetsen->fetch_assoc()) {
+                    echo "<tr>
+                            <td>{$toets['vaknaam']}</td>
+                            <td>{$toets['score']}</td>
+                            <td>{$toets['maximum']}</td>
+                          </tr>";
+                }
+            } else {
+                echo "<tr><td colspan='3'>Geen toetsen gevonden</td></tr>";
             } ?>
         </table>
     </section>

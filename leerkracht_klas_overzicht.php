@@ -15,13 +15,16 @@ $resultKlassen = $mysqli->query($sqlKlassen);
 $resultOverzicht = null;
 if ($geselecteerdeKlas != "") {
     $sqlOverzicht = "
-        SELECT tblgebruiker.voornaam, tblgebruiker.naam, tblpunt.vaknaam,
-               SUM(tblpunt.score) AS totaal_behaald, SUM(tblpunt.maximum) AS totaal_maximum
-        FROM tblgebruiker
-        LEFT JOIN tblpunt ON tblpunt.leerlingnummer = tblgebruiker.nummer
-        WHERE tblgebruiker.klas = '$geselecteerdeKlas'
-        GROUP BY tblgebruiker.nummer, tblpunt.vaknaam
-        ORDER BY tblgebruiker.naam, tblgebruiker.voornaam, tblpunt.vaknaam
+        SELECT g.voornaam, g.naam, g.klas,
+               b.vaknaam,
+               SUM(p.score) AS totaal_behaald,
+               SUM(p.maximum) AS totaal_maximum
+        FROM tblpunt p
+        JOIN tblgebruiker g ON p.leerlingnummer = g.nummer
+        JOIN tblpuntenboek b ON p.puntenboeknummer = b.puntenboeknr
+        WHERE g.klas = '$geselecteerdeKlas'
+        GROUP BY g.nummer, b.vaknaam
+        ORDER BY g.naam, g.voornaam, b.vaknaam
     ";
     $resultOverzicht = $mysqli->query($sqlOverzicht);
 }
@@ -37,17 +40,20 @@ if ($geselecteerdeKlas != "") {
 <header>
     <nav>
         <a class="logo">Leerkracht</a>
-        <ul class="nav-links">
-            <li><a href="dashbord_leerkracht.php">Dashboard</a></li>
+        <ul class="nav-links">   
+          <li><a href="dashbord_leerkracht.php">Dashboard</a></li>
             <li><a href="leerkracht_leerlingen.php">Leerlingen</a></li>
-            <li><a href="leerkracht_klas_overzicht.php" class="active">Klasoverzicht</a></li>
+           <li><a href="leerkracht_klas_overzicht.php" class="active">Klasoverzicht</a></li>
+            <li><a href="leerkracht_puntenboek.php">Puntenboek</a></li> 
             <li><a href="logout.php">Uitloggen</a></li>
         </ul>
     </nav>
 </header>
 <main class="container">
-    <section class="glass">
-        <h1>Klasoverzicht</h1>
+<section class="glass">
+    <h1>Klasoverzicht</h1>
+
+    <?php if ($resultKlassen->num_rows > 0) { ?>
         <form method="get" class="contact-form">
             <select name="klas">
                 <?php while ($k = $resultKlassen->fetch_assoc()) {
@@ -57,23 +63,31 @@ if ($geselecteerdeKlas != "") {
             </select>
             <button type="submit" class="submit-btn">Toon</button>
         </form>
+    <?php } else { ?>
+        <p><strong>U hebt nog geen klassen toegewezen</strong></p>
+    <?php } ?>
 
-        <?php if ($resultOverzicht) { ?>
+    <?php if ($geselecteerdeKlas != "") { ?>
+        <?php if ($resultOverzicht && $resultOverzicht->num_rows > 0) { ?>
+            <h2>Resultaten voor klas <?php echo $geselecteerdeKlas; ?></h2>
             <table>
                 <tr><th>Leerling</th><th>Vak</th><th>Behaald</th><th>Maximum</th><th>%</th></tr>
                 <?php while ($r = $resultOverzicht->fetch_assoc()) {
                     $perc = ($r["totaal_maximum"] > 0) ? round(($r["totaal_behaald"] / $r["totaal_maximum"]) * 100) : 0;
                     echo "<tr>
                             <td>{$r['voornaam']} {$r['naam']}</td>
-                            <td>" . ($r['vaknaam'] ?? '-') . "</td>
-                            <td>" . ($r['totaal_behaald'] ?? '-') . "</td>
-                            <td>" . ($r['totaal_maximum'] ?? '-') . "</td>
+                            <td>{$r['vaknaam']}</td>
+                            <td>{$r['totaal_behaald']}</td>
+                            <td>{$r['totaal_maximum']}</td>
                             <td>{$perc}%</td>
                           </tr>";
                 } ?>
             </table>
+        <?php } else { ?>
+            <p><strong>Er zijn nog geen punten ingevoerd voor klas <?php echo $geselecteerdeKlas; ?>.</strong></p>
         <?php } ?>
-    </section>
+    <?php } ?>
+</section>
 </main>
 </body>
 </html>

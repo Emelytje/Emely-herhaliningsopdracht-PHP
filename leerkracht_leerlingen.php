@@ -30,7 +30,10 @@ $resultLeerlingen = $mysqli->query($sqlLeerlingen);
             <li><a href="dashbord_leerkracht.php">Dashboard</a></li>
             <li><a href="leerkracht_leerlingen.php" class="active">Leerlingen</a></li>
             <li><a href="leerkracht_klas_overzicht.php">Klasoverzicht</a></li>
+            <li><a href="leerkracht_puntenboek.php">Puntenboek</a></li>
             <li><a href="logout.php">Uitloggen</a></li>
+            
+
         </ul>
     </nav>
 </header>
