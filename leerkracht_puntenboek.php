@@ -87,13 +87,13 @@ if ($geselecteerd > 0) {
             <form method="post" action="leerkracht_punten_invoeren.php">
                 <input type="hidden" name="puntenboeknr" value="<?php echo $geselecteerd; ?>">
                 <table>
-                    <tr><th>Leerling</th><th>Score</th><th>Maximum</th><th>Volgnummer</th></tr>
+                    <tr><th>Leerling</th><th>Score</th><th>Maximum</th></tr>
                     <?php while ($l = $leerlingen->fetch_assoc()) { ?>
                         <tr>
                             <td><?php echo $l['voornaam'] . " " . $l['naam']; ?></td>
                             <td><input type="number" name="score[<?php echo $l['nummer']; ?>]" min="0"></td>
                             <td><input type="number" name="maximum[<?php echo $l['nummer']; ?>]" min="1"></td>
-                            <td><input type="number" name="volgnummer[<?php echo $l['nummer']; ?>]" min="1"></td>
+                        
                         </tr>
                     <?php } ?>
                 </table>

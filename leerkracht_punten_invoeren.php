@@ -25,5 +25,5 @@ if (isset($_POST["puntenboeknr"])) {
     }
 }
 
-header("Location: leerkracht_puntenboek.php?puntenboek=" . $puntenboeknr);
+header(header: "Location: leerkracht_puntenboek.php?puntenboek=" . $puntenboeknr);
 exit;

@@ -51,7 +51,25 @@ $resultVakken = $mysqli->query($sqlResultaten);
         <h1><?php echo $gebruiker["voornaam"] . " " . $gebruiker["naam"]; ?></h1>
         <p>Klas: <?php echo $gebruiker["klas"]; ?></p>
 
-        <h2>Voorlopige resultaten</h2>
+        <h2><?php
+$sqlAlleToetsen = "SELECT p.volgnummer, b.vaknaam, p.score, p.maximum
+                   FROM tblpunt p
+                   JOIN tblpuntenboek b ON p.puntenboeknummer = b.puntenboeknr
+                   WHERE p.leerlingnummer = $nummer
+                   ORDER BY p.volgnummer ASC";
+$resAlleToetsen = $mysqli->query($sqlAlleToetsen);
+echo "<h3>Alle toetsen</h3>";
+if ($resAlleToetsen && $resAlleToetsen->num_rows > 0) {
+    echo "<ul>";
+    while ($t = $resAlleToetsen->fetch_assoc()) {
+        echo "<li>Toets {$t['volgnummer']}: {$t['score']}/{$t['maximum']} ({$t['vaknaam']})</li>";
+    }
+    echo "</ul>";
+} else {
+    echo "<p>Geen toetsen gevonden voor deze leerling.</p>";
+}
+?>
+<h2>Voorlopige resultaten</h2>
         <table>
             <tr><th>Vak</th><th>Behaald</th><th>Maximum</th><th>%</th></tr>
             <?php 
